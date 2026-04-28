@@ -7,7 +7,7 @@ import {
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import galleryImage1 from "../../images/Render 001 - Main Avenue UP.png";
 import galleryImage2 from "../../images/Render 002 - Sico Rotonda UP.jpeg";
-import galleryImage3 from "../../images/Greenway Scene 3 UP.png";
+import galleryImage3 from "../../images/heroimage.jpg";
 import galleryImage4 from "../../images/REVISED_Render 001 - Parks and Playgrounds.jpg";
 import galleryImage5 from "../../images/REVISED_Render 002 - Greenway Alley.jpg";
 import galleryImage6 from "../../images/REVISED_Render 002 - parks and playgrounds UP.png";
@@ -139,13 +139,13 @@ export default function Amenities() {
                 />
                 <div className="p-8 lg:p-12 flex flex-col justify-center">
                   <p className="text-[#16a34a] text-xs font-semibold uppercase tracking-widest mb-3">Our Community</p>
-                  <h2 className="text-2xl font-bold text-[#16a34a] mb-6">Build Your Future in Vicmar Subdivision</h2>
+                  <h2 className="text-2xl font-bold text-[#16a34a] mb-6">Live your dream lifestyle at Vicmar Homes</h2>
                   <div className="flex flex-wrap gap-2 mb-8">
                     {[
-                      "Warm and family-centered neighborhood",
-                      "Peaceful and secure surroundings",
-                      "Clean and well-maintained amenities",
-                      "Supportive and active homeowners association",
+                      "accessible communal parks",
+                      "accessible open spaces",
+                      "edible landscaping",
+                      "large open spaces",
                     ].map((item, i) => (
                       <span key={i} className="bg-[#16a34a]/10 text-[#16a34a] text-xs font-medium px-3 py-1.5 rounded-full">
                         {item}

@@ -88,8 +88,7 @@ export default function IntroductionSection() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="left-3 bg-white/95 text-[#16a34a] border-[#bbf7d0] hover:bg-white" />
-              <CarouselNext className="right-3 bg-white/95 text-[#16a34a] border-[#bbf7d0] hover:bg-white" />
+              {/* Navigation arrows removed */}
             </Carousel>
           </div>
         </Reveal>

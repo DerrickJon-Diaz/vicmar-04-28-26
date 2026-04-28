@@ -12,8 +12,8 @@ import rowhouseSocializedImg from '@/images/properties/Rowhouse Socialized Updat
 
 // Import interior images
 import duplexInt1 from '@/images/properties/Interior/duplex_img1.png';
-import duplexInt2 from '@/images/properties/Interior/duplex_img2.png';
-import duplexInt3 from '@/images/properties/Interior/duplex_img3.png';
+import duplexInt2 from '../../images/BEDROOM SCENE 2 UP.png';
+import duplexInt3 from '../../images/bintana.png';
 import duplexInt4 from '@/images/properties/Interior/duplex_img4.png';
 import duplexInt5 from '@/images/properties/Interior/duplex_img5.png';
 import compoundInt1 from '@/images/properties/Interior/compound_img1.png';
@@ -62,8 +62,8 @@ const mockProperties = [
     price: 2500000,
     location: "Batangas",
     description: "A spacious duplex deluxe unit featuring modern architecture with 3 bedrooms and 2 bathrooms. Perfect for growing families who want quality living spaces with premium finishes. Includes living area, dining area, kitchen, study area, and balcony.",
-    bedrooms: 3,
-    bathrooms: 2,
+    bedrooms: { default: 1, options: [3] },
+    bathrooms: { default: 1, options: [2] },
     floor_area: 59.32,
     lot_area: 66,
     status: "available",
@@ -89,9 +89,9 @@ const mockProperties = [
     property_type: "duplex",
     price: 2800000,
     location: "Batangas",
-    description: "Premium duplex premiere unit with elegant design featuring 3 bedrooms and 2 bathrooms. Upgraded finishes and spacious layout ideal for families who appreciate quality craftsmanship and modern amenities.",
-    bedrooms: 3,
-    bathrooms: 2,
+    description: "Premium Duplex (Premiere) — default 1 BEDROOM and 2 TOILET & BATH, with optional variants: 3 BEDROOMS / 2 TOILET & BATH (Option 1) and 2 BEDROOMS / 2 TOILET & BATH (Option 2). Upgraded finishes and spacious layout ideal for families who appreciate quality craftsmanship and modern amenities.",
+    bedrooms: { default: 1, options: [3, 2] },
+    bathrooms: { default: 2, options: [2] },
     floor_area: 59.32,
     lot_area: 66,
     status: "available",
@@ -118,8 +118,8 @@ const mockProperties = [
     price: 2200000,
     location: "Batangas",
     description: "Corner triplex end unit with extra natural lighting and ventilation. Features 3 bedrooms and 2 bathrooms with a practical layout perfect for families. End unit advantage provides more privacy and outdoor space.",
-    bedrooms: 3,
-    bathrooms: 2,
+    bedrooms: { default: 1, options: [3] },
+    bathrooms: { default: 1, options: [2] },
     floor_area: 59.32,
     lot_area: 66,
     status: "available",
@@ -139,9 +139,9 @@ const mockProperties = [
     property_type: "triplex",
     price: 1900000,
     location: "Batangas",
-    description: "Affordable triplex center unit with efficient layout. Features 3 bedrooms and 2 bathrooms. Compact design maximizes living space while maintaining comfort and functionality for modern families.",
-    bedrooms: 3,
-    bathrooms: 2,
+    description: "Affordable triplex center unit with efficient layout. Features 1 bedroom (optional 3 bedrooms) and 1 bathroom (optional 2 bathrooms). Compact design maximizes living space while maintaining comfort and functionality for modern families.",
+    bedrooms: { default: 1, options: [3] },
+    bathrooms: { default: 1, options: [2] },
     floor_area: 65.30,
     lot_area: 44.33,
     status: "available",
@@ -161,9 +161,9 @@ const mockProperties = [
     property_type: "triplex",
     price: 2200000,
     location: "Batangas",
-    description: "Corner triplex end unit on the opposite side. Features 3 bedrooms and 2 bathrooms with excellent cross-ventilation. End unit design provides additional windows and natural light throughout the home.",
-    bedrooms: 3,
-    bathrooms: 2,
+    description: "Corner triplex end unit on the opposite side. Features 1 bedroom (optional 3 bedrooms) and 1 bathroom (optional 2 bathrooms) with excellent cross-ventilation. End unit design provides additional windows and natural light throughout the home.",
+    bedrooms: { default: 1, options: [3] },
+    bathrooms: { default: 1, options: [2] },
     floor_area: 59.32,
     lot_area: 66,
     status: "reserved",
@@ -184,8 +184,8 @@ const mockProperties = [
     price: 1500000,
     location: "Batangas",
     description: "Budget-friendly rowhouse economic unit perfect for first-time homebuyers. Features practical layout with living area, dining, kitchen, and bedroom spaces. An affordable entry point to homeownership.",
-    bedrooms: 2,
-    bathrooms: 2,
+    bedrooms: 1,
+    bathrooms: 1,
     floor_area: 59.32,
     lot_area: 44,
     status: "available",
@@ -325,8 +325,21 @@ const createEntityOperations = (entityName, mockData = []) => {
   };
   
   // Initialize with mock data if no stored data exists
-  if (!getStoredData(storageKey)) {
-    if (mockData.length > 0) {
+  // Initialize with mock data. In development always refresh stored data so
+  // changes to this mock file are reflected immediately in the running app.
+  try {
+    if (process.env.NODE_ENV === 'development') {
+      if (mockData.length > 0) {
+        saveStoredData(storageKey, mockData);
+      }
+    } else if (!getStoredData(storageKey)) {
+      if (mockData.length > 0) {
+        saveStoredData(storageKey, mockData);
+      }
+    }
+  } catch (e) {
+    // If process.env isn't available in the browser, fall back to conservative behavior
+    if (!getStoredData(storageKey) && mockData.length > 0) {
       saveStoredData(storageKey, mockData);
     }
   }
@@ -334,7 +347,12 @@ const createEntityOperations = (entityName, mockData = []) => {
   return {
     // List entities with optional sorting and limit
     list: async (sortField = null, limit = null) => {
-      let data = getStoredData(storageKey, mockData);
+      // Prefer in-file mock data when running in development so changes
+      // to this file are reflected immediately and don't get masked by
+      // stale localStorage values.
+      const isDev = typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'development';
+
+      let data = isDev ? mockData : getStoredData(storageKey, mockData);
       data = Array.isArray(data) ? data.map(withMockDefaults) : [];
       
       // Sort if specified

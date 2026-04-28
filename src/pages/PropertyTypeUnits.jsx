@@ -415,11 +415,16 @@ export default function PropertyTypeUnits() {
   function getFeatureValue(source) {
     if (source === null || source === undefined || source === "") return null;
     if (typeof source === "object") {
+      // Prefer explicit `default` when present; fall back to first valid option.
+      if (source.default !== null && source.default !== undefined && source.default !== "") {
+        return source.default;
+      }
+
       if (Array.isArray(source.options) && source.options.length > 0) {
         const optionValue = source.options.find((option) => option !== null && option !== undefined && String(option).trim() !== "");
         if (optionValue !== undefined) return optionValue;
       }
-      if (source.default !== null && source.default !== undefined && source.default !== "") return source.default;
+
       return null;
     }
     return source;
